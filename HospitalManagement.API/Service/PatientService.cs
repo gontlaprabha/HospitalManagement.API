@@ -1,8 +1,6 @@
-﻿using HospitalManagement.API.Data;
-using HospitalManagement.API.DTOs;
+﻿using HospitalManagement.API.DTOs;
 using HospitalManagement.API.Interfaces;
 using HospitalManagement.API.Models;
-using Microsoft.EntityFrameworkCore;
 using HospitalManagement.API.Repositories.Interfaces;
 
 namespace HospitalManagement.API.Services
@@ -10,11 +8,10 @@ namespace HospitalManagement.API.Services
     public class PatientService : IPatientService
     {
         private readonly IPatientRepository _patientRepository;
-        private readonly HospitalDbContext _context;
 
-        public PatientService( HospitalDbContext context , IPatientRepository patientRepository)
+        public PatientService(IPatientRepository patientRepository)
         {
-            _context = context;
+            
             _patientRepository = patientRepository;
         }
 
@@ -39,34 +36,12 @@ namespace HospitalManagement.API.Services
 
         public async Task<PatientResponseDto?> GetPatientByIdAsync(int id)
         {
-            var patient = await _context.Patients
-                .Where(p => p.PatientId == id)
-                .Select(p => new PatientResponseDto
-                {
-                    PatientId = p.PatientId,
-                    Name = p.Name,
-                    Age = p.Age,
-                    Gender = p.Gender,
-                    PhoneNumber = p.PhoneNumber
-                })
-                .FirstOrDefaultAsync();
+            var patient = await _patientRepository.GetByIdAsync(id);
 
-            return patient;
-        }
-        public async Task<PatientResponseDto> CreatePatientAsync(
-    CreatePatientDto patientDto)
-        {
-            var patient = new Patient
+            if (patient == null)
             {
-                Name = patientDto.Name,
-                Age = patientDto.Age,
-                Gender = patientDto.Gender,
-                PhoneNumber = patientDto.PhoneNumber
-            };
-
-            _context.Patients.Add(patient);
-
-            await _context.SaveChangesAsync();
+                return null;
+            }
 
             return new PatientResponseDto
             {
@@ -77,23 +52,47 @@ namespace HospitalManagement.API.Services
                 PhoneNumber = patient.PhoneNumber
             };
         }
-
-        public async Task<PatientResponseDto?> UpdatePatientAsync(int id,UpdatePatientDto patientDto)
+        public async Task<PatientResponseDto> CreatePatientAsync(
+     CreatePatientDto patientDto)
         {
-            var patient = await _context.Patients
-                .FirstOrDefaultAsync(p => p.PatientId == id);
+            var patient = new Patient
+            {
+                Name = patientDto.Name,
+                Age = patientDto.Age,
+                Gender = patientDto.Gender,
+                PhoneNumber = patientDto.PhoneNumber
+            };
+
+            var createdPatient = await _patientRepository.AddAsync(patient);
+
+            return new PatientResponseDto
+            {
+                PatientId = createdPatient.PatientId,
+                Name = createdPatient.Name,
+                Age = createdPatient.Age,
+                Gender = createdPatient.Gender,
+                PhoneNumber = createdPatient.PhoneNumber
+            };
+        }
+
+        public async Task<PatientResponseDto?> UpdatePatientAsync(
+    int id,
+    UpdatePatientDto patientDto)
+        {
+            var updatedPatient = new Patient
+            {
+                Name = patientDto.Name,
+                Age = patientDto.Age,
+                Gender = patientDto.Gender,
+                PhoneNumber = patientDto.PhoneNumber
+            };
+
+            var patient = await _patientRepository.UpdateAsync(id, updatedPatient);
 
             if (patient == null)
             {
                 return null;
             }
-
-            patient.Name = patientDto.Name;
-            patient.Age = patientDto.Age;
-            patient.Gender = patientDto.Gender;
-            patient.PhoneNumber = patientDto.PhoneNumber;
-
-            await _context.SaveChangesAsync();
 
             return new PatientResponseDto
             {
@@ -107,20 +106,10 @@ namespace HospitalManagement.API.Services
 
         public async Task<bool> DeletePatientAsync(int id)
         {
-            var patient = await _context.Patients
-                .FirstOrDefaultAsync(p => p.PatientId == id);
-
-            if (patient == null)
-            {
-                return false;
-            }
-
-            _context.Patients.Remove(patient);
-
-            await _context.SaveChangesAsync();
-
-            return true;
+            return await _patientRepository.DeleteAsync(id);
         }
+
+
 
 
     }
