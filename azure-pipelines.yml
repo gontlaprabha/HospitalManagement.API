@@ -1,0 +1,22 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: UseDotNet@2
+    displayName: 'Install .NET 10 SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '10.x'
+
+  - script: dotnet restore HospitalManagement.API.slnx
+    displayName: 'Restore NuGet Packages'
+
+  - script: dotnet build HospitalManagement.API.slnx --configuration Release --no-restore
+    displayName: 'Build Hospital Management API'
+
+  - script: dotnet test HospitalManagement.API.slnx --configuration Release --no-build
+    displayName: 'Run Unit and Integration Tests'
