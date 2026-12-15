@@ -1,4 +1,6 @@
 <Solution>
+  <Folder Name="/HospitalManagement.Tests/">
+    <Project Path="HospitalManagement.Tests/HospitalManagement.Tests/HospitalManagement.Tests.csproj" />
+  </Folder>
   <Project Path="HospitalManagement.API/HospitalManagement.API.csproj" />
-  <Project Path="../HospitalManagement.Tests/HospitalManagement.Tests/HospitalManagement.Tests.csproj" />
 </Solution>
